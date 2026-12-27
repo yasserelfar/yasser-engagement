@@ -248,8 +248,10 @@ $("send").onclick = async () => {
   const status = $("upText"), bar = $("bar"), ding = $("doneSound");
   if (!CONFIG.uploadUrl) { status.textContent = "رفع الصور لسه متفعّلش"; return; }
   // لازم نفتح الصوت مع الضغطة عشان الأيفون يسمح بيه بعدين
+  // تشغيل وإيقاف فوري جوه الضغطة، من غير ما نستنى تحميل الملف
   ding.muted = true;
-  ding.play().then(() => { ding.pause(); ding.currentTime = 0; ding.muted = false; }).catch(() => { ding.muted = false; });
+  ding.play().catch(() => {});
+  ding.pause();
   $("status").textContent = "";
   abort = new AbortController();
   $("cancel").textContent = "إلغاء";
@@ -302,13 +304,23 @@ $("send").onclick = async () => {
     resume = !song.paused;
     song.pause();
     ding.currentTime = 0;
-    ding.play().catch(() => {});
+    const why = err => { status.textContent += ding.error
+      ? " (ملف m.mp3 مش موجود جنب الصفحة)"
+      : " (دوس على الإيموجي عشان تسمع)"; };
+    ding.muted = false;
+    ding.currentTime = 0;
+    ding.play().catch(why);
+    $("kiss").onclick = () => ding.play().catch(() => {});
   }
   $("cancel").textContent = "تمام";
   sending = false;
   $("files").disabled = false;
   render();
 };
+
+// نحمّل صوت البوسة من أول ما الصفحة تفتح عشان يكون جاهز
+fetch("m.mp3").then(r => r.ok ? r.blob() : Promise.reject())
+  .then(f => { $("doneSound").src = URL.createObjectURL(f); }).catch(() => {});
 
 // ===== التمنيات =====
 function addWish(w) {
