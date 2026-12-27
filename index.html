@@ -250,8 +250,8 @@ $("send").onclick = async () => {
   // لازم نفتح الصوت مع الضغطة عشان الأيفون يسمح بيه بعدين
   // تشغيل وإيقاف فوري جوه الضغطة، من غير ما نستنى تحميل الملف
   ding.muted = true;
+  ding.loop = true;          // يفضل شغال صامت لحد ما الرفع يخلص
   ding.play().catch(() => {});
-  ding.pause();
   $("status").textContent = "";
   abort = new AbortController();
   $("cancel").textContent = "إلغاء";
@@ -307,11 +307,13 @@ $("send").onclick = async () => {
     const why = err => { status.textContent += ding.error
       ? " (ملف m.mp3 مش موجود جنب الصفحة)"
       : " (دوس على الإيموجي عشان تسمع)"; };
-    ding.muted = false;
+    ding.loop = false;
     ding.currentTime = 0;
-    ding.play().catch(why);
-    $("kiss").onclick = () => ding.play().catch(() => {});
+    ding.muted = false;
+    if (ding.paused) ding.play().catch(why);
+    $("kiss").onclick = () => { ding.currentTime = 0; ding.play().catch(() => {}); };
   }
+  if (abort.signal.aborted || failed) ding.pause();
   $("cancel").textContent = "تمام";
   sending = false;
   $("files").disabled = false;
