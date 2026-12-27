@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💍</text></svg>">
-<title>دعوة فرح</title>
+<title>Y&amp;M Engagement</title>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0}
@@ -121,7 +121,7 @@ progress::-moz-progress-bar{background:#8e3b52}
 <audio id="doneSound" src="m.mp3" preload="auto"></audio>
 <dialog id="up" aria-label="رفع الصور">
   <progress id="bar" max="100" value="0"></progress>
-  <div id="kiss" aria-hidden="true" hidden>💋</div>
+  <div id="kiss" aria-hidden="true" hidden>😘</div>
   <p id="upText" role="status"></p>
   <button class="btn" id="cancel" type="button">إلغاء</button>
 </dialog>
@@ -296,7 +296,7 @@ $("send").onclick = async () => {
     status.textContent = `اترفع ${done} ومترفعش ${failed}، اقفل ودوس إرسال تاني (السبب: ${why})`;
   } else {
     bar.value = 100;
-    status.textContent = `تم! اترفعت ${done} صورة، شكرًا ليك 🎉`;
+    status.textContent = `تم! اترفعت ${done} صورة، تسلم ايدك 🎉`;
     $("kiss").hidden = false;
     bar.hidden = true;
     resume = !song.paused;
