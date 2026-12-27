@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💍</text></svg>">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Y&M Engagement</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💍</text></svg>">
+<title>دعوة فرح</title>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0}
@@ -121,7 +121,7 @@ progress::-moz-progress-bar{background:#8e3b52}
 <audio id="doneSound" src="m.mp3" preload="auto"></audio>
 <dialog id="up" aria-label="رفع الصور">
   <progress id="bar" max="100" value="0"></progress>
-  <div id="kiss" aria-hidden="true" hidden>😘</div>
+  <div id="kiss" aria-hidden="true" hidden>💋</div>
   <p id="upText" role="status"></p>
   <button class="btn" id="cancel" type="button">إلغاء</button>
 </dialog>
@@ -268,9 +268,18 @@ $("send").onclick = async () => {
     try {
       if (f.size > 25e6) throw new Error("الصورة أكبر من 25 ميجا");
       // من غير headers عشان المتصفح ميعملش preflight و Apps Script يقبل الطلب
-      const res = await fetch(CONFIG.uploadUrl, { method: "POST", signal: abort.signal, body: JSON.stringify({ name: f.name, type: f.type, data: await toBase64(f) }) });
-      const j = await res.json();
-      if (!j.ok) throw new Error(j.error);
+      const body = JSON.stringify({ name: f.name, type: f.type, data: await toBase64(f) });
+      // لو السيرفر زحمة، نستنى شوية ونجرب تاني (3 محاولات)
+      for (let n = 1; ; n++) {
+        try {
+          const j = await (await fetch(CONFIG.uploadUrl, { method: "POST", signal: abort.signal, body })).json();
+          if (!j.ok) throw new Error(j.error);
+          break;
+        } catch (err) {
+          if (n === 3 || abort.signal.aborted) throw err;
+          await new Promise(ok => setTimeout(ok, n * 3000 + Math.random() * 3000));
+        }
+      }
       done++;
       pending = pending.filter(p => p !== f);   // اللي فشل بيفضل عشان تبعته تاني
       render();
@@ -287,7 +296,7 @@ $("send").onclick = async () => {
     status.textContent = `اترفع ${done} ومترفعش ${failed}، اقفل ودوس إرسال تاني (السبب: ${why})`;
   } else {
     bar.value = 100;
-    status.textContent = `تم! اترفعت ${done} صورة، تسلم ايدك 🎉`;
+    status.textContent = `تم! اترفعت ${done} صورة، شكرًا ليك 🎉`;
     $("kiss").hidden = false;
     bar.hidden = true;
     resume = !song.paused;
@@ -303,9 +312,8 @@ $("send").onclick = async () => {
 
 // ===== التمنيات =====
 function addWish(w) {
-  const li = document.createElement("li"), b = document.createElement("b");
-  b.textContent = w.name;
-  li.append(b, w.text);   // نص عادي، مفيش HTML من المعازيم
+  const li = document.createElement("li");
+  li.textContent = w.text;   // الاسم بيتحفظ في الشيت بس، ومش بيتعرض
   $("wishes").prepend(li);
 }
 if (CONFIG.uploadUrl) fetch(CONFIG.uploadUrl).then(r => r.json()).then(r => r.wishes.forEach(addWish)).catch(() => {});
